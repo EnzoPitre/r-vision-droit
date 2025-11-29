@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DroitReviz - MasterClass Juridique</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Styles for Animations -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        @keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+
+        .animate-blob {
+            animation: blob 7s infinite;
+        }
+
+        .animation-delay-2000 {
+            animation-delay: 2s;
+        }
+
+        .animation-delay-4000 {
+            animation-delay: 4s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        /* Scrollbar Customization */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3730a3; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4338ca; 
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen relative overflow-x-hidden selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Background Blobs -->
+    <div class="fixed inset-0 z-0 pointer-events-none">
+        <div class="absolute top-0 left-0 w-96 h-96 bg-indigo-600/20 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob"></div>
+        <div class="absolute top-0 right-0 w-96 h-96 bg-violet-600/20 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-2000"></div>
+        <div class="absolute -bottom-8 left-20 w-96 h-96 bg-blue-600/20 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-4000"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-40 border-b border-white/5 bg-slate-900/80 backdrop-blur-md px-6 py-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="font-bold text-xl tracking-tight text-white cursor-pointer flex items-center gap-2 hover:opacity-80 transition" onclick="app.navigate('home')">
+                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white shadow-lg shadow-indigo-600/40">
+                    <i data-lucide="scale" class="w-4 h-4"></i>
+                </div>
+                DroitReviz
+            </div>
+            <div id="nav-title" class="text-sm font-medium text-slate-400 hidden md:block"></div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="app-root" class="relative z-10 pb-24">
+        <!-- Views will be injected here -->
+    </main>
+
+    <!-- Pomodoro Timer -->
+    <div id="pomodoro-widget" class="fixed bottom-6 right-6 p-5 rounded-2xl shadow-2xl z-50 text-white backdrop-blur-lg border border-white/10 transition-all duration-500 transform hover:scale-105 bg-indigo-900/80 shadow-indigo-500/20">
+        <!-- Tooltip trigger -->
+        <div class="absolute -top-3 -right-3 bg-white text-indigo-900 rounded-full p-1 cursor-help shadow-md hover:scale-110 transition group">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+            <!-- Tooltip Content -->
+            <div class="absolute bottom-full right-0 mb-4 w-64 bg-slate-800 text-slate-200 p-4 rounded-xl shadow-xl border border-white/10 text-sm opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 pointer-events-none transform translate-y-2 group-hover:translate-y-0">
+                <h4 class="font-bold text-white mb-1 flex items-center gap-2"><i data-lucide="brain" class="w-3 h-3"></i> Méthode Pomodoro</h4>
+                <p class="text-xs mt-1">Pour un apprentissage optimal :</p>
+                <ul class="list-disc pl-4 mt-1 space-y-1 text-xs text-slate-400">
+                    <li><strong class="text-indigo-400">25 min</strong> de focus intense.</li>
+                    <li><strong class="text-emerald-400">10 min</strong> de pause réelle.</li>
+                    <li>Répétez le cycle.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 mb-2 opacity-90" id="timer-header">
+            <i data-lucide="brain" class="w-4 h-4 text-indigo-300"></i>
+            <span class="font-bold text-xs uppercase tracking-widest text-white/80">Focus</span>
+        </div>
+        <div id="timer-display" class="text-4xl font-mono font-bold mb-3 tabular-nums tracking-tighter text-white">25:00</div>
+        <div class="flex gap-3 justify-center">
+            <button onclick="timer.toggle()" class="p-2 bg-white/10 rounded-full hover:bg-white/20 active:scale-95 transition">
+                <i id="timer-icon" data-lucide="play" class="w-4 h-4"></i>
+            </button>
+            <button onclick="timer.reset()" class="p-2 bg-white/10 rounded-full hover:bg-white/20 active:scale-95 transition">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // --- DONNÉES ACTUALITÉS RSE (2024-2025) ---
+        const rseNews = [
+            { id: 1, title: "Directive CSRD : Le Big Bang du Reporting", date: "Janvier 2025", tag: "Europe", content: "La CSRD (Corporate Sustainability Reporting Directive) remplace la NFRD. Depuis le 1er janvier 2025, les grandes entreprises européennes publient leur premier rapport de durabilité (sur les données 2024). Objectif : mettre les données extra-financières au même niveau que les données financières." },
+            { id: 2, title: "Directive CSDDD : Devoir de Vigilance Européen", date: "Adoption 2024", tag: "Législation", content: "Aussi appelée 'CS3D', cette directive impose aux très grandes entreprises de prévenir les atteintes aux droits humains et à l'environnement dans toute leur chaîne de valeur (fournisseurs inclus). C'est la généralisation européenne de la loi française sur le devoir de vigilance de 2017." },
+            { id: 3, title: "Loi Industrie Verte & 'Stop the Clock'", date: "Avril 2025", tag: "France", content: "La France transpose les directives avec des aménagements. La loi DDADUE (avril 2025) et la directive 'Stop the Clock' ont accordé un délai supplémentaire pour certaines entreprises (vagues 2 et 3) concernant leurs obligations de reporting CSRD, pour alléger la charge administrative." },
+            { id: 4, title: "Lutte contre le Greenwashing : Serrage de vis", date: "Tendance 2025", tag: "Marketing", content: "Les allégations de type 'Neutre en carbone' ou 'Eco-friendly' sont désormais traquées. En 2025, les entreprises doivent prouver scientifiquement leurs allégations (Bilan GES complet, plan de réduction crédible) sous peine de lourdes amendes pour pratique commerciale trompeuse." }
+        ];
+
+        // --- CAS PRATIQUES HARDCODED (Base de données locale) ---
+        const caseDatabase = {
+            1: [ // RSE
+                {
+                    scenario: "L'entreprise 'EcoWash' lance une nouvelle lessive avec le slogan 'Zéro impact carbone garanti !'. Elle base cette affirmation sur le fait qu'elle a planté 50 arbres dans son parking, mais elle ne possède aucun bilan carbone officiel ni plan de réduction certifié. Des consommateurs s'interrogent sur la légalité de cette publicité.",
+                    question: "Que conseillez-vous à EcoWash au regard de la législation récente ?",
+                    correction: "Il s'agit d'un cas classique de Greenwashing. Depuis la loi Climat et Résilience (2021) et les nouvelles directives européennes (2024/2025), il est strictement interdit d'affirmer qu'un produit est 'neutre en carbone' sans fournir un bilan GES complet (sur tout le cycle de vie) et une trajectoire de réduction vérifiable. EcoWash risque de lourdes sanctions pour pratique commerciale trompeuse. Je leur conseille de retirer immédiatement ce slogan et de réaliser un véritable audit RSE avant toute communication."
+                },
+                {
+                    scenario: "La PME 'BâtirDemain' (600 salariés, 60M€ de CA) souhaite répondre à un appel d'offres public. On lui demande si elle a mis à jour son 'Document Unique'. Le DRH affirme que ce document date de 2018 et qu'il n'est plus utile.",
+                    question: "Le DRH a-t-il raison ? Quelles sont les obligations de l'entreprise ?",
+                    correction: "Le DRH a tort. Le DUERP (Document Unique d'Évaluation des Risques Professionnels) est obligatoire dès le premier salarié et doit être mis à jour au moins CHAQUE ANNÉE. De plus, depuis 2023, la loi impose sa dématérialisation pour les entreprises de plus de 150 salariés. Ne pas l'avoir expose l'entreprise à des amendes pénales (1500€ par unité de travail non évaluée, doublé en récidive) et engage la responsabilité civile de l'employeur en cas d'accident (faute inexcusable)."
+                }
+            ],
+            2: [ // Voies d'exécution
+                {
+                    scenario: "M. Martin a prêté 5000€ à son ami M. Durand il y a 6 mois. Ils ont juste signé un papier libre entre eux. M. Durand ne rembourse pas. Furieux, M. Martin veut aller chez M. Durand ce soir avec un camion pour prendre sa télévision et son canapé en guise de remboursement.",
+                    question: "M. Martin a-t-il le droit de faire cela ? Quelle procédure doit-il suivre ?",
+                    correction: "Non, M. Martin n'a absolument pas le droit de faire justice lui-même ('Nul ne peut se faire justice à soi-même'). Pour pratiquer une saisie, il faut impérativement un TITRE EXÉCUTOIRE. Un papier libre (reconnaissance de dette sous seing privé) ne suffit pas. Il doit d'abord obtenir une décision de justice. La procédure la plus adaptée et rapide ici serait une Injonction de Payer (IP) devant le tribunal, car la créance est contractuelle et le montant déterminé."
+                },
+                {
+                    scenario: "La société 'TechSolutions' a obtenu une Injonction de Payer contre un client mauvais payeur. L'ordonnance a été rendue par le juge le 1er janvier. Nous sommes le 20 juillet et le comptable de TechSolutions réalise qu'il a oublié d'envoyer l'huissier chez le client pour lui remettre le document.",
+                    question: "L'ordonnance est-elle encore valable ?",
+                    correction: "Non, l'ordonnance est caduque (non avenue). Le créancier dispose d'un délai strict de 6 MOIS pour signifier l'ordonnance d'Injonction de Payer au débiteur par huissier de justice. Si l'ordonnance date du 1er janvier, elle devait être signifiée avant le 1er juillet. TechSolutions doit recommencer toute la procédure à zéro."
+                }
+            ],
+            3: [ // Paiement
+                {
+                    scenario: "Mme. Dupont, gérante d'une boutique de vêtements, reçoit un client qui souhaite acheter pour 1200€ de marchandises. Le client sort une liasse de billets et souhaite payer l'intégralité en espèces.",
+                    question: "Mme. Dupont peut-elle accepter ce paiement ?",
+                    correction: "Cela dépend de la qualité du client. S'il s'agit d'un particulier résidant fiscalement en France, le plafond de paiement en espèces est de 1 000 €. Pour 1200€, c'est donc interdit (sauf si le client est un touriste étranger, où le plafond monte à 15 000€). S'il s'agit d'une transaction entre professionnels (B2B), le plafond est également de 1 000 €. Mme Dupont doit donc refuser le paiement intégral en espèces."
+                },
+                {
+                    scenario: "M. Legrand a acheté une voiture d'occasion à un particulier et a payé par chèque. Deux jours plus tard, la voiture tombe en panne (moteur cassé). Furieux, M. Legrand appelle sa banque pour faire opposition au chèque qu'il a remis au vendeur.",
+                    question: "La banque va-t-elle accepter l'opposition ?",
+                    correction: "Non, la banque doit refuser. L'opposition au paiement d'un chèque est strictement encadrée par la loi (Code Monétaire et Financier) et limitée à 4 cas : Perte, Vol, Utilisation frauduleuse, ou Procédure collective (faillite) du bénéficiaire. Un litige commercial ou un vice caché sur la marchandise (la voiture en panne) n'est PAS un motif valable d'opposition. M. Legrand doit payer et ensuite poursuivre le vendeur en justice."
+                }
+            ],
+            4: [ // Bail
+                {
+                    scenario: "Un propriétaire souhaite refuser le renouvellement du bail commercial de son locataire (un boulanger) qui est là depuis 9 ans. Le propriétaire n'a aucun motif grave à reprocher au boulanger, il veut simplement récupérer son local pour y installer son fils.",
+                    question: "Peut-il le faire sans frais ?",
+                    correction: "Non. Le locataire commercial bénéficie de la 'Propriété Commerciale'. Le bailleur a le droit de refuser le renouvellement (droit de reprise), mais s'il n'a pas de motif grave et légitime (comme des impayés de loyers), il doit verser une INDEMNITÉ D'ÉVICTION au locataire. Cette indemnité est souvent très élevée car elle doit couvrir la valeur du fonds de commerce perdu, les frais de déménagement et de réinstallation. Cela rend souvent l'opération non rentable pour le propriétaire."
+                },
+                {
+                    scenario: "M. X signe un bail commercial pour 2 ans afin de tester son activité de fleuriste. Au bout des 2 ans, il reste dans les lieux et continue de payer son loyer sans que le propriétaire ne dise rien. Six mois plus tard, le propriétaire lui demande de partir car le bail est fini.",
+                    question: "Quelle est la situation juridique de M. X ?",
+                    correction: "M. X est protégé. Bien qu'ils aient signé un bail dérogatoire (courte durée, max 3 ans), le fait que le locataire soit resté dans les lieux à l'expiration du contrat SANS opposition du bailleur a opéré une transformation automatique. Le contrat est devenu un 'Bail Commercial 3/6/9' classique. M. X bénéficie donc désormais du droit au renouvellement et de la protection statutaire. Le propriétaire ne peut pas l'expulser sans indemnité."
+                }
+            ]
+        };
+
+        // --- DONNÉES DU COURS ---
+        const courseData = [
+            {
+                id: 1, title: "RSE & Environnement", subtitle: "Cadre légal, Normes et Greenwashing", icon: "leaf", color: "emerald",
+                content: [
+                    { title: "Fondamentaux de la RSE", points: ["Définition : Intégration volontaire des préoccupations sociales, environnementales et économiques.", "Objectif : Assurer la pérennité tout en ayant un impact positif (Déclinaison du Développement Durable).", "Norme ISO 26000 : Lignes directrices internationales. Elle pose 7 questions centrales (Gouvernance, Droits de l'Homme, Relations de travail, Environnement, Loyauté des pratiques, Consommateurs, Communautés). Attention : elle n'est PAS certifiable.", "Développement Durable (DD) : Défini par le Rapport Brundtland (1987) : 'Répondre aux besoins du présent sans compromettre les générations futures'."] },
+                    { title: "L'Arsenal Législatif", points: ["Lois Grenelle I (2009) & II (2010) : Introduction du 'Facteur 4' (diviser par 4 les émissions de GES d'ici 2050) et des principes clés (Prévention, Précaution, Pollueur-Payeur).", "Loi AGEC (2020) : Anti-Gaspillage pour une Économie Circulaire. Mesures phares : fin du plastique jetable, indice de réparabilité, interdiction de détruire les invendus non-alimentaires.", "Loi Climat et Résilience (2021) : Interdiction des pubs pour énergies fossiles, lutte contre le Greenwashing (interdiction de l'allégation 'neutre en carbone' sans preuve stricte)."] },
+                    { title: "Outils & Reporting", points: ["Reporting Extra-Financier (ESG) : Obligation de transparence sur les critères Environnementaux, Sociaux et de Gouvernance.", "DUERP : Document Unique d'Évaluation des Risques Professionnels. Obligatoire dès le 1er salarié, mise à jour annuelle. Dématérialisé depuis 2023.", "ODD : Les 17 Objectifs de Développement Durable de l'ONU (Agenda 2030) qui ont succédé aux OMD (8 objectifs)."] }
+                ],
+                quiz: [
+                    { question: "La norme ISO 26000 est-elle une norme certifiable ?", options: ["Oui, comme l'ISO 9001", "Non, ce sont des lignes directrices", "Uniquement pour les multinationales", "Oui, si l'entreprise le demande"], correct: 1, explanation: "L'ISO 26000 fournit un cadre de comportement responsable mais n'est pas un système de management certifiable." },
+                    { question: "Combien de 'Questions Centrales' comporte la norme ISO 26000 ?", options: ["3 questions", "5 questions", "7 questions", "10 questions"], correct: 2, explanation: "La norme s'articule autour de 7 questions centrales : Gouvernance, Droits de l'homme, Relations de travail, Environnement, Loyauté, Consommateurs, et Communautés." },
+                    { question: "Quelle loi de 2020 a introduit l'indice de réparabilité ?", options: ["Loi Climat et Résilience", "Loi Grenelle II", "Loi AGEC", "Loi Travail"], correct: 2, explanation: "La loi AGEC (Anti-Gaspillage Économie Circulaire) de 2020 vise à sortir du 'tout jetable' et favorise la réparation." },
+                    { question: "Qu'est-ce que le rapport Brundtland (1987) ?", options: ["Une loi française sur l'eau", "La définition fondatrice du Développement Durable", "Un traité sur le nucléaire", "Le rapport sur la RSE en entreprise"], correct: 1, explanation: "C'est ce rapport de l'ONU qui a popularisé la définition : 'répondre aux besoins du présent sans compromettre les générations futures'." },
+                    { question: "Le Greenwashing est sanctionné par quelle loi ?", options: ["Code Civil", "Loi Climat et Résilience (2021)", "Accords de Paris", "Grenelle I"], correct: 1, explanation: "La loi Climat et Résilience de 2021 interdit notamment d'affirmer qu'un produit est 'neutre en carbone' sans bilan GES complet." }
+                ]
+            },
+            {
+                id: 2, title: "Voies d'Exécution & Justice", subtitle: "Tribunaux, Saisies et Injonctions", icon: "scale", color: "indigo",
+                content: [
+                    { title: "L'Exécution Forcée", points: ["Le Titre Exécutoire : Condition SINE QUA NON. C'est l'acte juridique (jugement, acte notarié revêtu de la formule exécutoire) qui permet de forcer le débiteur.", "Créance : Elle doit être liquide (montant déterminé) et exigible (délai dépassé).", "Biens Insaisissables : Protection du débiteur. On ne peut saisir le nécessaire de vie (lit, table, vêtements), les outils de travail indispensables et le minimum vital bancaire (SBI)."] },
+                    { title: "L'Injonction de Payer (IP)", points: ["Procédure Rapide : Idéale pour les factures impayées. Elle est non-contradictoire dans un premier temps.", "Chronologie : Requête au juge -> Ordonnance d'IP -> Signification (6 mois max) -> Opposition (1 mois max).", "Effet : Si pas d'opposition dans le mois, l'ordonnance devient titre exécutoire."] },
+                    { title: "Le Tribunal de Commerce", points: ["Compétence : Litiges entre commerçants, actes de commerce, procédures collectives.", "Représentation : Avocat OBLIGATOIRE si > 10 000 €.", "Juge : Juges consulaires (commerçants élus), non magistrats pro."] }
+                ],
+                quiz: [
+                    { question: "Quelle est la condition sine qua non pour pratiquer une saisie ?", options: ["Avoir un avocat", "Avoir un titre exécutoire", "Une lettre recommandée", "Un accord oral"], correct: 1, explanation: "Nul ne peut forcer l'exécution sans un Titre Exécutoire (Jugement ou Acte Notarié revêtu de la formule exécutoire)." },
+                    { question: "Quel est le délai pour faire opposition à une IP une fois signifiée ?", options: ["15 jours", "1 mois", "2 mois", "6 mois"], correct: 1, explanation: "Le débiteur dispose d'exactement 1 mois après la visite de l'huissier pour contester (faire opposition)." },
+                    { question: "Si une Injonction de Payer n'est pas signifiée dans les 6 mois :", options: ["Elle est caduque", "Elle est validée", "Délai prolongé", "Amende"], correct: 0, explanation: "L'ordonnance d'IP est non avenue si elle n'a pas été signifiée dans les 6 mois de sa date." },
+                    { question: "Devant le Tribunal de Commerce, avocat obligatoire à partir de :", options: ["Toujours", "5 000 €", "10 000 €", "Jamais"], correct: 2, explanation: "Le seuil de compétence pour la représentation obligatoire par avocat est fixé à 10 000 €." },
+                    { question: "La 'Saisie-Attribution' concerne :", options: ["Les meubles", "Compte bancaire (tiers)", "Immeubles", "Salaire"], correct: 1, explanation: "La saisie-attribution permet de saisir des fonds détenus par un tiers (la banque) pour payer le créancier." }
+                ]
+            },
+            {
+                id: 3, title: "Le Paiement", subtitle: "Règles, Chèques et Espèces", icon: "credit-card", color: "blue",
+                content: [
+                    { title: "Règles Générales", points: ["Principe : Le paiement est PORTABLE (au débiteur de se déplacer).", "Frais : Recouvrement amiable = charge CRÉANCIER. Exécution forcée = charge DÉBITEUR.", "Délai de grâce : Le juge peut accorder jusqu'à 2 ans."] },
+                    { title: "Plafonds & Moyens", points: ["Espèces : Interdit pour dettes pro > 1 000 €. Commerçant peut refuser si > 50 pièces ou pas d'appoint.", "Chèque : Valide 1 an et 8 jours.", "Opposition Chèque : Limitée à Perte, Vol, Utilisation frauduleuse, Faillite bénéficiaire."] }
+                ],
+                quiz: [
+                    { question: "Par principe, le paiement est :", options: ["Quérable", "Portable", "Virtuel", "Au choix"], correct: 1, explanation: "Le code civil pose le principe que le paiement est portable (porté au domicile du créancier)." },
+                    { question: "Plafond paiement espèces (Pro) ?", options: ["300 €", "1 000 €", "3 000 €", "Illimité"], correct: 1, explanation: "Pour lutter contre le blanchiment, le paiement en espèces est plafonné à 1 000 € pour les professionnels." },
+                    { question: "Opposition chèque possible pour litige commercial ?", options: ["Oui", "Non, jamais", "Si gros montant", "Si produit défectueux"], correct: 1, explanation: "L'opposition est interdite pour les litiges commerciaux. Seuls vol, perte, fraude ou faillite sont valables." },
+                    { question: "Validité d'un chèque ?", options: ["6 mois", "1 an", "1 an et 8 jours", "10 ans"], correct: 2, explanation: "Le délai de présentation est de 1 an et 8 jours à compter de la date d'émission." },
+                    { question: "Qui paie les frais de recouvrement amiable ?", options: ["Débiteur", "Créancier", "État", "Partagé"], correct: 1, explanation: "C'est le créancier qui supporte ces coûts. Il est interdit de les facturer au consommateur." }
+                ]
+            },
+            {
+                id: 4, title: "Bail Commercial", subtitle: "3/6/9, Renouvellement et Loyer", icon: "landmark", color: "rose",
+                content: [
+                    { title: "Conditions d'Accès", points: ["Statut : Preneur commerçant et immatriculé au RCS.", "Local : Immeuble bâti, clos et couvert.", "Fonds : Existence d'une clientèle propre."] },
+                    { title: "Durée & Résiliation", points: ["Durée : Minimum 9 ans.", "Résiliation Locataire : Tous les 3 ans (Triennale) avec préavis de 6 mois.", "Résiliation Bailleur : Limitée (Motifs graves ou reprise)."] },
+                    { title: "Droits Clés", points: ["Renouvellement : Droit fondamental ('Propriété Commerciale').", "Indemnité d'Éviction : Due si refus de renouvellement sans motif.", "Pas-de-porte : Droit d'entrée."] }
+                ],
+                quiz: [
+                    { question: "Durée minimale bail commercial ?", options: ["1 an", "3 ans", "9 ans", "12 ans"], correct: 2, explanation: "Le bail commercial garantit une stabilité de 9 ans minimum." },
+                    { question: "Le locataire peut résilier :", options: ["Quand il veut", "Tous les 3 ans", "Fin des 9 ans", "Jamais"], correct: 1, explanation: "Principe 3/6/9 : sortie possible tous les 3 ans." },
+                    { question: "Refus de renouvellement sans motif = ?", options: ["Indemnité d'éviction", "1 an de loyer", "Rien", "Amende"], correct: 0, explanation: "L'indemnité compense la perte du fonds et le déménagement." },
+                    { question: "Préavis pour donner congé ?", options: ["1 mois", "3 mois", "6 mois", "1 an"], correct: 2, explanation: "Le congé doit être donné par acte d'huissier ou lettre recommandée 6 mois avant." },
+                    { question: "Sous-location autorisée par défaut ?", options: ["Oui", "Non", "Si même loyer", "Courte durée"], correct: 1, explanation: "Interdite sauf stipulation contraire ou accord du bailleur." }
+                ]
+            }
+        ];
+
+        // --- STATE MANAGEMENT ---
+        const state = {
+            view: 'home', // home, module, quiz, result, news
+            activeModuleId: null,
+            currentQuestionIdx: 0,
+            score: 0,
+            showExplanation: false,
+            selectedAnswer: null,
+            examQuestions: [],
+            tab: 'course', // course, quiz, cas_pratique
+            currentCase: null,
+            showCaseCorrection: false
+        };
+
+        // --- DOM ELEMENTS ---
+        const root = document.getElementById('app-root');
+        const navTitle = document.getElementById('nav-title');
+
+        // --- NAVIGATION & RENDERING ---
+        
+        window.app = {
+            navigate: (view, param = null) => {
+                state.view = view;
+                if (view === 'module') {
+                    state.activeModuleId = param;
+                    state.tab = 'course';
+                } else if (view === 'finalExam') {
+                    startFinalExam();
+                } else if (view === 'home') {
+                    state.activeModuleId = null;
+                }
+                render();
+            },
+            setTab: (tab) => {
+                state.tab = tab;
+                if (tab === 'cas_pratique') {
+                    // Pick a random case on tab switch
+                    pickRandomCase();
+                }
+                render();
+            }
+        };
+
+        // --- CAS PRATIQUE LOGIC (NO API) ---
+        function pickRandomCase() {
+            const moduleId = state.activeModuleId;
+            const cases = caseDatabase[moduleId];
+            if (cases && cases.length > 0) {
+                const randomIdx = Math.floor(Math.random() * cases.length);
+                state.currentCase = cases[randomIdx];
+                state.showCaseCorrection = false;
+            } else {
+                state.currentCase = null;
+            }
+        }
+
+        window.toggleCorrection = () => {
+            state.showCaseCorrection = !state.showCaseCorrection;
+            render();
+        }
+
+        // --- POMODORO LOGIC ---
+        const timerState = {
+            timeLeft: 25 * 60,
+            isActive: false,
+            mode: 'work'
+        };
+        let timerInterval = null;
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerState.timeLeft / 60);
+            const secs = timerState.timeLeft % 60;
+            const text = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            document.getElementById('timer-display').innerText = text;
+            
+            const widget = document.getElementById('pomodoro-widget');
+            const icon = document.getElementById('timer-icon');
+            const headerIcon = document.querySelector('#timer-header i');
+            const headerText = document.querySelector('#timer-header span');
+
+            if (timerState.mode === 'work') {
+                widget.className = "fixed bottom-6 right-6 p-5 rounded-2xl shadow-2xl z-50 text-white backdrop-blur-lg border border-white/10 transition-all duration-500 transform hover:scale-105 bg-indigo-900/80 shadow-indigo-500/20";
+                headerIcon.className = "text-indigo-300";
+                headerIcon.setAttribute('data-lucide', 'brain');
+                headerText.innerText = "FOCUS";
+            } else {
+                widget.className = "fixed bottom-6 right-6 p-5 rounded-2xl shadow-2xl z-50 text-white backdrop-blur-lg border border-white/10 transition-all duration-500 transform hover:scale-105 bg-emerald-900/80 shadow-emerald-500/20";
+                headerIcon.className = "text-emerald-300";
+                headerIcon.setAttribute('data-lucide', 'coffee');
+                headerText.innerText = "PAUSE";
+            }
+
+            if (timerState.isActive) {
+                icon.setAttribute('data-lucide', 'pause');
+            } else {
+                icon.setAttribute('data-lucide', 'play');
+            }
+            lucide.createIcons();
+        }
+
+        window.timer = {
+            toggle: () => {
+                timerState.isActive = !timerState.isActive;
+                if (timerState.isActive) {
+                    timerInterval = setInterval(() => {
+                        if (timerState.timeLeft > 0) {
+                            timerState.timeLeft--;
+                            updateTimerDisplay();
+                        } else {
+                            timerState.isActive = false;
+                            timerState.mode = timerState.mode === 'work' ? 'break' : 'work';
+                            timerState.timeLeft = timerState.mode === 'work' ? 25 * 60 : 10 * 60;
+                            clearInterval(timerInterval);
+                            updateTimerDisplay();
+                        }
+                    }, 1000);
+                } else {
+                    clearInterval(timerInterval);
+                }
+                updateTimerDisplay();
+            },
+            reset: () => {
+                timerState.isActive = false;
+                clearInterval(timerInterval);
+                timerState.timeLeft = timerState.mode === 'work' ? 25 * 60 : 10 * 60;
+                updateTimerDisplay();
+            }
+        };
+
+        // --- RENDER FUNCTIONS ---
+
+        function render() {
+            window.scrollTo(0, 0);
+            const activeModule = courseData.find(m => m.id === state.activeModuleId);
+            
+            if (state.view === 'home') navTitle.innerText = "";
+            else if (state.view === 'module') navTitle.innerText = activeModule.title;
+            else if (state.view === 'finalExam') navTitle.innerText = "Examen en cours...";
+            else if (state.view === 'news') navTitle.innerText = "Actualités";
+
+            let html = '';
+
+            if (state.view === 'home') {
+                html = `
+                <div class="max-w-6xl mx-auto px-6 py-12 animate-fade-in">
+                    <header class="text-center mb-16 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-sm font-semibold mb-2">
+                           <i data-lucide="zap" class="w-4 h-4"></i> Application de Révision Intensive
+                        </div>
+                        <h1 class="text-5xl md:text-6xl font-extrabold text-white tracking-tight">
+                          Droit <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-violet-400">MasterClass</span>
+                        </h1>
+                        <p class="text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                          Maîtrisez la RSE, les baux commerciaux et les procédures de paiement grâce à une méthode structurée.
+                        </p>
+                    </header>
+
+                    <div class="grid md:grid-cols-2 gap-6 mb-16">
+                         <div class="relative rounded-3xl bg-slate-800/80 border border-white/5 overflow-hidden p-8 shadow-xl backdrop-blur-md flex flex-col justify-center items-start group">
+                            <div class="absolute top-0 right-0 w-40 h-40 bg-indigo-500/10 rounded-full blur-3xl group-hover:bg-indigo-500/20 transition"></div>
+                            <h2 class="text-2xl font-bold text-white mb-2 flex items-center gap-2"><i data-lucide="trophy" class="text-yellow-500 w-6 h-6"></i> Grand Oral Blanc</h2>
+                            <p class="text-slate-400 mb-6 text-sm">20 questions aléatoires sur tout le programme.</p>
+                            <button onclick="app.navigate('finalExam')" class="px-6 py-3 bg-white text-slate-900 rounded-xl font-bold hover:bg-indigo-50 hover:scale-105 transition-all shadow-lg flex items-center gap-2 text-sm">
+                                <i data-lucide="play" class="w-4 h-4"></i> Lancer l'Examen
+                            </button>
+                         </div>
+
+                         <div onclick="app.navigate('news')" class="relative rounded-3xl bg-emerald-900/20 border border-emerald-500/20 overflow-hidden p-8 shadow-xl backdrop-blur-md flex flex-col justify-center items-start cursor-pointer hover:bg-emerald-900/30 transition group">
+                            <div class="absolute top-0 right-0 w-40 h-40 bg-emerald-500/10 rounded-full blur-3xl group-hover:bg-emerald-500/20 transition"></div>
+                            <h2 class="text-2xl font-bold text-white mb-2 flex items-center gap-2"><i data-lucide="newspaper" class="text-emerald-400 w-6 h-6"></i> Actualités RSE</h2>
+                            <p class="text-slate-400 mb-6 text-sm">CSRD, CSDDD, Lois 2025...</p>
+                            <div class="flex items-center text-sm font-bold text-emerald-400 group-hover:translate-x-1 transition-transform">
+                                Lire les articles <i data-lucide="arrow-right" class="ml-2 w-4 h-4"></i>
+                            </div>
+                         </div>
+                    </div>
+
+                    <h2 class="text-2xl font-bold text-white mb-8 pl-4 border-l-4 border-indigo-500">Vos Modules de Révision</h2>
+                    <div class="grid md:grid-cols-2 gap-8 mb-12">
+                        ${courseData.map(module => `
+                        <div onclick="app.navigate('module', ${module.id})" class="group relative bg-slate-800/50 backdrop-blur-md rounded-3xl p-8 shadow-xl shadow-black/20 hover:shadow-2xl hover:bg-slate-800/80 hover:-translate-y-1 transition-all duration-300 cursor-pointer border border-white/5 overflow-hidden">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-${module.color}-500/10 rounded-bl-full -mr-8 -mt-8 opacity-50 group-hover:scale-110 transition-transform"></div>
+                            <div class="relative z-10">
+                                <div class="w-14 h-14 rounded-2xl bg-slate-700/50 border border-white/5 flex items-center justify-center mb-6 group-hover:rotate-6 transition-transform">
+                                    <i data-lucide="${module.icon}" class="text-white w-6 h-6"></i>
+                                </div>
+                                <h3 class="text-2xl font-bold text-white mb-2">${module.title}</h3>
+                                <p class="text-slate-400 mb-6 font-light">${module.subtitle}</p>
+                                <div class="flex items-center text-sm font-semibold text-white/80 group-hover:text-indigo-400 transition-colors">
+                                    Explorer le module <i data-lucide="arrow-right" class="ml-2 w-4 h-4"></i>
+                                </div>
+                            </div>
+                        </div>`).join('')}
+                    </div>
+                </div>`;
+            } 
+            else if (state.view === 'module') {
+                html = `
+                <div class="max-w-5xl mx-auto px-4 py-8 pb-32 animate-fade-in">
+                    <button onclick="app.navigate('home')" class="mb-8 flex items-center text-slate-400 hover:text-white transition-colors group">
+                        <div class="p-2 bg-slate-800 rounded-lg border border-white/10 mr-3 group-hover:border-indigo-500/50 transition"><i data-lucide="x" class="w-4 h-4"></i></div>
+                        <span class="font-medium">Retour</span>
+                    </button>
+
+                    <div class="flex items-center gap-6 mb-10">
+                        <div class="p-4 rounded-2xl bg-slate-800 border border-white/10">
+                            <i data-lucide="${activeModule.icon}" class="text-${activeModule.color}-400 w-8 h-8"></i>
+                        </div>
+                        <div>
+                           <div class="text-${activeModule.color}-400 font-bold uppercase tracking-wider text-xs mb-1">Module ${activeModule.id}</div>
+                           <h1 class="text-4xl font-bold text-white">${activeModule.title}</h1>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 p-1 bg-slate-800/50 border border-white/5 rounded-xl mb-10 w-fit backdrop-blur-sm">
+                        <button onclick="app.setTab('course')" class="px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${state.tab === 'course' ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-400 hover:text-white'} flex gap-2 items-center"><i data-lucide="book-open" class="w-4 h-4"></i> Cours</button>
+                        <button onclick="app.setTab('quiz')" class="px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${state.tab === 'quiz' ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-400 hover:text-white'} flex gap-2 items-center"><i data-lucide="target" class="w-4 h-4"></i> Quiz</button>
+                        <button onclick="app.setTab('cas_pratique')" class="px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${state.tab === 'cas_pratique' ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-400 hover:text-indigo-300'} flex gap-2 items-center"><i data-lucide="sparkles" class="w-4 h-4"></i> Cas Pratique</button>
+                    </div>
+
+                    ${state.tab === 'course' ? renderCourseContent(activeModule) : ''}
+                    ${state.tab === 'quiz' ? renderQuizContent(activeModule.quiz, activeModule.color) : ''}
+                    ${state.tab === 'cas_pratique' ? renderCaseStudy() : ''}
+                </div>`;
+            }
+            else if (state.view === 'news') {
+                html = `
+                <div class="max-w-4xl mx-auto px-6 py-12 animate-fade-in">
+                    <button onclick="app.navigate('home')" class="mb-8 flex items-center text-slate-400 hover:text-white transition-colors group">
+                        <div class="p-2 bg-slate-800 rounded-lg border border-white/10 mr-3 group-hover:border-indigo-500/50 transition"><i data-lucide="x" class="w-4 h-4"></i></div>
+                        <span class="font-medium">Retour</span>
+                    </button>
+                    <header class="mb-12">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-sm font-semibold mb-4">
+                           <i data-lucide="globe" class="w-4 h-4"></i> Veille Juridique & RSE
+                        </div>
+                        <h1 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4">
+                          Actualités <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-400">2024 - 2025</span>
+                        </h1>
+                    </header>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        ${rseNews.map(news => `
+                        <article class="bg-slate-800/50 backdrop-blur-md border border-white/10 rounded-3xl p-8 hover:bg-slate-800/80 transition-all hover:-translate-y-1">
+                            <div class="flex justify-between items-start mb-6">
+                                <span class="px-3 py-1 bg-white/5 rounded-full text-xs font-bold uppercase tracking-wider text-slate-400 border border-white/5">${news.tag}</span>
+                                <div class="flex items-center gap-2 text-emerald-400 text-sm font-mono"><i data-lucide="calendar" class="w-3 h-3"></i> ${news.date}</div>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-3">${news.title}</h3>
+                            <p class="text-slate-400 leading-relaxed text-sm">${news.content}</p>
+                        </article>`).join('')}
+                    </div>
+                </div>`;
+            }
+            else if (state.view === 'finalExam') {
+                 html = `<div class="max-w-3xl mx-auto py-12 animate-fade-in">${renderQuizContent(state.examQuestions, 'indigo')}</div>`;
+            }
+            else if (state.view === 'result') {
+                 html = renderResult();
+            }
+
+            root.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function renderCourseContent(module) {
+            return `
+            <div class="grid gap-8 animate-fade-in">
+                ${module.content.map((section, i) => `
+                <section class="bg-slate-800/40 backdrop-blur-md rounded-3xl p-8 border border-white/5 shadow-lg">
+                  <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-${module.color}-500/20 text-${module.color}-400 flex items-center justify-center text-sm border border-${module.color}-500/20">${i+1}</span>
+                    ${section.title}
+                  </h2>
+                  <div class="grid md:grid-cols-1 gap-4">
+                     ${section.points.map(pt => {
+                         const parts = pt.split(' :');
+                         const text = parts.length > 1 ? `<span class="text-slate-300"><strong class="text-indigo-300 font-bold uppercase tracking-wide">${parts[0]} :</strong>${parts.slice(1).join(' :')}</span>` : `<span class="text-slate-300">${pt}</span>`;
+                         return `<div class="flex items-start gap-4 p-4 rounded-xl hover:bg-slate-700/30 transition-colors border border-transparent hover:border-white/5">
+                            <div class="mt-2 min-w-[6px] h-[6px] rounded-full bg-${module.color}-400 shadow-[0_0_10px_rgba(255,255,255,0.3)]"></div>
+                            <p class="leading-relaxed text-lg">${text}</p>
+                         </div>`;
+                     }).join('')}
+                  </div>
+                </section>`).join('')}
+            </div>`;
+        }
+
+        function renderQuizContent(questions, color) {
+            const q = questions[state.currentQuestionIdx];
+            const progress = ((state.currentQuestionIdx + 1) / questions.length) * 100;
+            const isFinal = state.view === 'finalExam';
+
+            return `
+             <div class="max-w-3xl mx-auto animate-fade-in relative z-10">
+                 <div class="mb-8">
+                    <div class="flex justify-between text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
+                        <span>Progression</span>
+                        <span>${state.currentQuestionIdx + 1} / ${questions.length}</span>
+                    </div>
+                    <div class="h-2 bg-slate-800 rounded-full overflow-hidden border border-white/5">
+                        <div class="h-full bg-${color}-500 transition-all duration-500 ease-out shadow-[0_0_10px] shadow-${color}-500/50" style="width: ${progress}%"></div>
+                    </div>
+                 </div>
+
+                 <div class="bg-slate-800/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/10 overflow-hidden">
+                    ${isFinal ? `<div class="bg-black/30 text-white text-xs font-bold px-6 py-2 uppercase tracking-wider flex items-center gap-2 border-b border-white/5"><i data-lucide="award" class="text-yellow-400 w-3 h-3"></i> Question Examen - Thème : ${q.sourceModule}</div>` : ''}
+                    
+                    <div class="p-8 md:p-12">
+                        <h3 class="text-2xl font-bold text-white mb-8 leading-snug">${q.question}</h3>
+                        <div class="space-y-4">
+                            ${q.options.map((opt, idx) => {
+                                let stateStyles = "border-white/5 bg-slate-700/30 text-slate-300 hover:border-indigo-400/50 hover:bg-slate-700/50 cursor-pointer";
+                                let icons = "";
+                                if (state.selectedAnswer !== null) {
+                                    if (idx === q.correct) {
+                                        stateStyles = "border-emerald-500/50 bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-500/50";
+                                        icons = `<i data-lucide="check-circle" class="text-emerald-400 w-5 h-5"></i>`;
+                                    } else if (idx === state.selectedAnswer) {
+                                        stateStyles = "border-rose-500/50 bg-rose-500/10 text-rose-300";
+                                        icons = `<i data-lucide="alert-circle" class="text-rose-400 w-5 h-5"></i>`;
+                                    } else {
+                                        stateStyles = "border-transparent opacity-30 cursor-not-allowed";
+                                    }
+                                }
+                                return `<button onclick="handleQuizAnswer(${idx}, ${q.correct})" ${state.selectedAnswer !== null ? 'disabled' : ''} class="w-full text-left p-5 rounded-xl border transition-all flex justify-between items-center text-lg font-medium ${stateStyles}">
+                                    ${opt} ${icons}
+                                </button>`;
+                            }).join('')}
+                        </div>
+                        ${state.showExplanation ? `
+                            <div class="mt-8 p-6 bg-indigo-900/30 rounded-2xl border border-indigo-500/20 animate-fade-in">
+                                <div class="flex items-center gap-2 text-indigo-300 font-bold mb-2"><i data-lucide="brain" class="w-4 h-4"></i> Explication</div>
+                                <p class="text-slate-300 leading-relaxed">${q.explanation}</p>
+                            </div>` : ''}
+                    </div>
+
+                    <div class="p-6 bg-slate-900/50 border-t border-white/5 flex justify-end">
+                        <button onclick="nextQuizQuestion()" ${!state.showExplanation ? 'disabled' : ''} class="px-8 py-3 rounded-xl font-bold flex items-center gap-2 transition-all ${!state.showExplanation ? 'bg-slate-700/50 text-slate-500 cursor-not-allowed' : `bg-${color}-600 text-white hover:bg-${color}-500 shadow-lg shadow-${color}-900/50`}">
+                            ${state.currentQuestionIdx === questions.length - 1 ? 'Voir les résultats' : 'Suivant'} <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                 </div>
+               </div>`;
+        }
+
+        function renderResult() {
+            const total = state.view === 'finalExam' ? state.examQuestions.length : courseData.find(m => m.id === state.activeModuleId).quiz.length;
+            const percent = Math.round((state.score / total) * 100);
+            const passed = percent >= 50;
+
+            return `
+            <div class="min-h-[60vh] flex flex-col items-center justify-center p-4 animate-fade-in relative z-10">
+                <div class="bg-slate-800/80 backdrop-blur-xl rounded-3xl p-12 shadow-2xl max-w-lg w-full text-center border border-white/10">
+                    <div class="w-32 h-32 rounded-full mx-auto flex items-center justify-center mb-8 border-4 ${passed ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-rose-500/10 text-rose-400 border-rose-500/30'}">
+                        <i data-lucide="${passed ? 'trophy' : 'rotate-ccw'}" class="w-16 h-16"></i>
+                    </div>
+                    <h2 class="text-4xl font-extrabold text-white mb-2">${passed ? "Excellent !" : "On y retourne ?"}</h2>
+                    <p class="text-slate-400 text-lg mb-8">Vous avez obtenu <span class="${passed ? 'font-bold text-emerald-400' : 'font-bold text-rose-400'}">${state.score}/${total}</span> (${percent}%)</p>
+                    <div class="space-y-4">
+                        <button onclick="app.navigate('home')" class="w-full py-4 bg-white text-slate-900 rounded-xl font-bold hover:bg-slate-200 transition shadow-lg">Retour au Menu Principal</button>
+                        <button onclick="state.view === 'finalExam' ? app.navigate('finalExam') : restartModuleQuiz()" class="w-full py-4 bg-transparent text-white border-2 border-white/10 rounded-xl font-bold hover:bg-white/5 transition">Recommencer</button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderCaseStudy() {
+            if (!state.currentCase) return `<div class="p-8 text-center text-slate-400">Aucun cas disponible pour ce module.</div>`;
+
+            return `
+            <div class="bg-slate-800/40 backdrop-blur-md rounded-3xl p-8 border border-white/5 shadow-lg animate-fade-in">
+                <div class="mb-6">
+                    <h3 class="text-2xl font-bold text-white mb-2 flex items-center gap-2"><i data-lucide="sparkles" class="text-yellow-400 w-5 h-5"></i> Cas Pratique (Entraînement)</h3>
+                    <p class="text-slate-400 text-sm">Lisez le scénario et réfléchissez à la solution avant d'afficher la correction.</p>
+                </div>
+
+                <div class="bg-slate-900/50 p-6 rounded-2xl border-l-4 border-indigo-500 mb-8 italic text-slate-200 text-lg leading-relaxed">
+                    "${state.currentCase.scenario}"
+                    <br/><br/>
+                    <strong class="text-indigo-300 not-italic">Question : ${state.currentCase.question}</strong>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-slate-300 font-bold mb-2">Votre Réflexion :</label>
+                    <textarea class="w-full bg-slate-900 border border-white/10 rounded-xl p-4 text-white focus:outline-none focus:border-indigo-500 h-32" placeholder="Selon moi, juridiquement..."></textarea>
+                </div>
+
+                ${!state.showCaseCorrection ? `
+                    <button onclick="toggleCorrection()" class="bg-indigo-600 px-6 py-3 rounded-xl text-white font-bold hover:bg-indigo-500 transition flex items-center gap-2">
+                        <i data-lucide="eye" class="w-4 h-4"></i> Afficher la Correction
+                    </button>` : `
+                    <div class="mt-8 bg-emerald-900/20 border border-emerald-500/30 rounded-2xl p-6 animate-fade-in">
+                            <h4 class="font-bold text-emerald-400 mb-2 flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4"></i> Correction Type</h4>
+                            <p class="text-slate-300 leading-relaxed">${state.currentCase.correction}</p>
+                            <button onclick="app.setTab('cas_pratique')" class="mt-6 bg-slate-700 px-6 py-3 rounded-xl text-white font-bold hover:bg-slate-600 transition">
+                                Nouveau Cas
+                            </button>
+                    </div>
+                `}
+            </div>`;
+        }
+
+        // --- ACTIONS GLOBALES ---
+
+        window.startFinalExam = () => {
+            const allQuestions = courseData.flatMap(m => m.quiz.map(q => ({...q, sourceModule: m.title})));
+            for (let i = allQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allQuestions[i], allQuestions[j]] = [allQuestions[j], allQuestions[i]];
+            }
+            state.examQuestions = allQuestions.slice(0, 20);
+            state.currentQuestionIdx = 0;
+            state.score = 0;
+            state.showExplanation = false;
+            state.selectedAnswer = null;
+            state.view = 'finalExam';
+            render();
+        }
+
+        window.restartModuleQuiz = () => {
+             state.currentQuestionIdx = 0;
+             state.score = 0;
+             state.showExplanation = false;
+             state.selectedAnswer = null;
+             state.tab = 'quiz';
+             state.view = 'module';
+             render();
+        }
+
+        window.handleQuizAnswer = (idx, correctIdx) => {
+            state.selectedAnswer = idx;
+            state.showExplanation = true;
+            if (idx === correctIdx) state.score++;
+            render();
+        }
+
+        window.nextQuizQuestion = () => {
+            const list = state.view === 'finalExam' ? state.examQuestions : courseData.find(m => m.id === state.activeModuleId).quiz;
+            if (state.currentQuestionIdx < list.length - 1) {
+                state.currentQuestionIdx++;
+                state.selectedAnswer = null;
+                state.showExplanation = false;
+                render();
+            } else {
+                state.view = 'result';
+                render();
+            }
+        }
+
+        // Init
+        render();
+    </script>
+</body>
+</html>
